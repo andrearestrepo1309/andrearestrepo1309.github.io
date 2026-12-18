@@ -1,933 +1,398 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SQL Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #fdf6f0;
-      --surface: #fff8f4;
-      --card: #ffffff;
-      --border: #f0d9ce;
-      --accent: #c9687a;
-      --accent2: #e8a0a8;
-      --accent3: #a0826d;
-      --text: #3d2b28;
-      --muted: #9c7b74;
-      --keyword: #b5485a;
-      --string: #a0826d;
-      --fn: #c9687a;
-      --num: #d4846a;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Nunito', sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* ── GRID BACKGROUND ── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(201,104,122,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(201,104,122,0.06) 1px, transparent 1px);
-      background-size: 40px 40px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.2rem 4rem;
-      background: rgba(253,246,240,0.90);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: 'IBM Plex Mono', monospace;
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--accent);
-      letter-spacing: -0.02em;
-    }
-
-    .nav-logo span { color: var(--muted); }
-
-    nav ul {
-      list-style: none;
-      display: flex;
-      gap: 2.5rem;
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    nav a:hover { color: var(--accent); }
-
-    /* ── HERO ── */
-    .hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      padding: 8rem 4rem 4rem;
-      z-index: 1;
-    }
-
-    .hero-content { max-width: 800px; }
-
-    .hero-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--accent);
-      border: 1px solid rgba(0,212,255,0.3);
-      padding: 0.4rem 1rem;
-      border-radius: 2px;
-      margin-bottom: 2rem;
-      background: rgba(0,212,255,0.05);
-    }
-
-    .hero-tag::before {
-      content: '▶';
-      font-size: 0.6rem;
-    }
-
-    .hero h1 {
-      font-size: clamp(3rem, 7vw, 5.5rem);
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      margin-bottom: 1rem;
-    }
-
-    .hero h1 em {
-      font-style: normal;
-      color: var(--accent);
-      position: relative;
-    }
-
-    .hero-sub {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 1rem;
-      color: var(--muted);
-      margin-bottom: 2.5rem;
-      line-height: 1.7;
-      max-width: 560px;
-    }
-
-    .hero-cta {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.85rem 2rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.85rem;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: 2px;
-      transition: all 0.2s;
-      cursor: pointer;
-      border: none;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: #b05468;
-      box-shadow: 0 0 30px rgba(201,104,122,0.35);
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* ── FLOATING CODE BLOCK ── */
-    .hero-visual {
-      position: absolute;
-      right: 4rem;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 420px;
-      display: none;
-    }
-
-    @media (min-width: 1100px) { .hero-visual { display: block; } }
-
-    .code-window {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 40px 80px rgba(180,100,100,0.15), 0 0 0 1px rgba(201,104,122,0.15);
-      animation: float 6s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-12px); }
-    }
-
-    .code-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
-    .dot-r { background: #ff5f56; }
-    .dot-y { background: #ffbd2e; }
-    .dot-g { background: #27c93f; }
-
-    .code-filename {
-      margin-left: 0.5rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .code-body {
-      padding: 1.5rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.8;
-    }
-
-    .kw { color: var(--keyword); }
-    .fn { color: var(--fn); }
-    .str { color: var(--string); }
-    .num { color: var(--num); }
-    .cm { color: var(--muted); font-style: italic; }
-
-    /* ── STATS ── */
-    .stats {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      gap: 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .stat {
-      flex: 1;
-      padding: 2rem;
-      text-align: center;
-      border-right: 1px solid var(--border);
-      transition: background 0.2s;
-    }
-
-    .stat:last-child { border-right: none; }
-    .stat:hover { background: var(--card); }
-
-    .stat-num {
-      font-size: 2.5rem;
-      font-weight: 800;
-      color: var(--accent);
-      display: block;
-      line-height: 1;
-      margin-bottom: 0.4rem;
-    }
-
-    .stat-label {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    /* ── SECTION COMMONS ── */
-    section {
-      position: relative;
-      z-index: 1;
-      padding: 6rem 4rem;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      gap: 1.5rem;
-      margin-bottom: 3.5rem;
-    }
-
-    .section-tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-    }
-
-    .section-title {
-      font-size: clamp(1.8rem, 3vw, 2.5rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .section-line {
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    /* ── PROJECTS GRID ── */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .project-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      transition: all 0.25s;
-      cursor: pointer;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-    }
-
-    .project-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px rgba(180,100,100,0.12), 0 0 20px rgba(201,104,122,0.1);
-    }
-
-    .card-header {
-      padding: 1.5rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .card-icon {
-      font-size: 1.5rem;
-      margin-bottom: 0.75rem;
-      display: block;
-    }
-
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 0.3rem;
-    }
-
-    .card-difficulty {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
-      padding: 0.25rem 0.75rem;
-      border-radius: 2px;
-      font-weight: 600;
-    }
-
-    .diff-beginner { background: rgba(160,130,109,0.12); color: var(--accent3); }
-    .diff-intermediate { background: rgba(201,104,122,0.12); color: var(--accent); }
-    .diff-advanced { background: rgba(181,72,90,0.12); color: var(--keyword); }
-
-    .card-body { padding: 1.5rem; }
-
-    .card-desc {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 1.25rem;
-    }
-
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.6rem;
-      border-radius: 2px;
-    }
-
-    .card-footer {
-      padding: 1rem 1.5rem;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-link {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .card-link::after { content: '→'; transition: transform 0.2s; }
-    .project-card:hover .card-link::after { transform: translateX(4px); }
-
-    .card-stars {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* ── SKILLS ── */
-    .skills-bg { background: var(--surface); }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    .skill-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1.5rem;
-      transition: all 0.2s;
-    }
-
-    .skill-item:hover {
-      border-color: rgba(0,212,255,0.4);
-    }
-
-    .skill-name {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 1rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .skill-pct {
-      color: var(--accent);
-    }
-
-    .skill-bar-bg {
-      height: 4px;
-      background: var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .skill-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      border-radius: 2px;
-      transition: width 1s ease;
-    }
-
-    /* ── ABOUT ── */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: center;
-    }
-
-    @media (max-width: 768px) {
-      .about-grid { grid-template-columns: 1fr; }
-    }
-
-    .about-text p {
-      color: var(--muted);
-      line-height: 1.8;
-      margin-bottom: 1rem;
-      font-size: 0.95rem;
-    }
-
-    .about-text p strong {
-      color: var(--text);
-    }
-
-    .terminal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
-    .terminal-bar {
-      background: var(--surface);
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .terminal-title {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-left: 0.5rem;
-    }
-
-    .terminal-body {
-      padding: 1.5rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.8rem;
-      line-height: 2;
-    }
-
-    .t-prompt { color: var(--accent3); }
-    .t-cmd { color: var(--text); }
-    .t-out { color: var(--muted); padding-left: 1rem; }
-    .t-cursor {
-      display: inline-block;
-      width: 8px;
-      height: 14px;
-      background: var(--accent);
-      animation: blink 1s step-end infinite;
-      vertical-align: middle;
-    }
-
-    @keyframes blink { 50% { opacity: 0; } }
-
-    /* ── CONTACT ── */
-    .contact-bg { background: var(--surface); }
-
-    .contact-inner {
-      max-width: 600px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .contact-inner p {
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.7;
-      margin-bottom: 2.5rem;
-    }
-
-    .contact-links {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 2rem 4rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    /* ── ANIMATIONS ── */
-    .fade-in {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .fade-in.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 768px) {
-      nav { padding: 1rem 1.5rem; }
-      nav ul { gap: 1.2rem; }
-      .hero { padding: 6rem 1.5rem 3rem; }
-      section { padding: 4rem 1.5rem; }
-      .stats { flex-wrap: wrap; }
-      .stat { min-width: 50%; }
-      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andrea Restrepo · Datos y electrónica</title>
+<meta name="description" content="Portafolio de Andrea Restrepo, ingeniera electrónica y analista de datos con SQL, Python y desarrollo web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8eeeb;
+  --bg2: #f2e2de;
+  --card: rgba(255, 252, 251, 0.72);
+  --line: #e6cdc7;
+  --ink: #34161d;
+  --soft: #6e4a50;
+  --wine: #6b1f33;
+  --wine2: #4c1323;
+  --rose: #c07a64;
+  --blush: #e9c9c4;
+  --trace: #d7aaa0;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-x: clip; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
+.mono { font-family: var(--mono); }
+
+/* ---------- nav ---------- */
+header { position: sticky; top: 14px; z-index: 50; }
+nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 14px 12px 20px; border-radius: 20px;
+  background: rgba(252, 246, 244, 0.8); backdrop-filter: blur(14px);
+  border: 1px solid #fff; box-shadow: 0 10px 30px rgba(107, 31, 51, 0.08);
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand b { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.1; color: var(--wine2); }
+.brand span { font-family: var(--mono); font-size: 13px; color: var(--soft); }
+nav ul { display: flex; gap: 6px; list-style: none; }
+nav ul a { display: block; padding: 10px 14px; border-radius: 12px; text-decoration: none; font-size: 15px; color: var(--soft); }
+nav ul a:hover { background: var(--bg2); color: var(--wine); }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px;
+  padding: 12px 24px; border-radius: 16px; text-decoration: none;
+  font-weight: 600; font-size: 16px; transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn.main { background: linear-gradient(180deg, #7d2a40, var(--wine2)); color: #fff; box-shadow: 0 12px 28px rgba(107, 31, 51, 0.3); }
+.btn.ghost { border: 1.5px solid var(--blush); background: rgba(255,255,255,0.6); color: var(--wine); }
+.btn.small { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; padding: 50px 0 35px; }
+.status { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 14px; color: var(--wine); margin-bottom: 22px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 4px rgba(192, 122, 100, 0.2); animation: pulse 2.4s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(192, 122, 100, 0); } }
+h1 { font-family: var(--serif); font-weight: 800; font-size: clamp(42px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.02em; color: var(--wine2); }
+h1 i { font-weight: 700; color: var(--rose); }
+.lead { font-size: 19px; color: var(--soft); max-width: 560px; margin: 24px 0 28px; }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 34px; }
+.chip { font-family: var(--mono); font-size: 14px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.flow .arrow { width: 26px; height: 2px; background: var(--trace); position: relative; }
+.flow .arrow::after { content: ''; position: absolute; right: -2px; top: -3px; border: 4px solid transparent; border-left-color: var(--trace); border-right: 0; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.portrait { position: relative; display: grid; place-items: center; padding: 30px 10px; }
+.circuit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.circuit path { fill: none; stroke: var(--trace); stroke-width: 1.5; }
+.circuit circle { fill: var(--bg); stroke: var(--trace); stroke-width: 1.5; }
+.circuit .pulse { stroke: var(--rose); stroke-width: 2.5; stroke-dasharray: 14 400; animation: run 4s linear infinite; }
+.circuit .pulse.b { animation-delay: -1.6s; animation-duration: 5s; }
+.circuit .pulse.c { animation-delay: -3s; }
+@keyframes run { from { stroke-dashoffset: 414; } to { stroke-dashoffset: 0; } }
+.arch {
+  position: relative; width: min(400px, 100%); aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 32px 32px; padding: 10px;
+  background: linear-gradient(160deg, #fff, var(--blush));
+  box-shadow: 0 40px 80px rgba(107, 31, 51, 0.22);
+}
+.arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: 999px 999px 24px 24px; }
+.tag {
+  position: absolute; padding: 12px 16px; border-radius: 16px;
+  background: rgba(252, 246, 244, 0.82); backdrop-filter: blur(10px);
+  border: 1px solid #fff; box-shadow: 0 14px 30px rgba(52, 22, 29, 0.15);
+  font-family: var(--mono); font-size: 13px; line-height: 1.5; color: var(--ink);
+}
+.tag.t1 { left: -20px; bottom: 70px; }
+.tag.t2 { right: -14px; top: 70px; display: flex; align-items: center; gap: 10px; }
+.tag b { color: var(--wine); font-weight: 500; }
+
+/* ---------- sections ---------- */
+section { padding: 72px 0; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 36px; }
+h2 { font-family: var(--serif); font-weight: 800; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; color: var(--wine2); }
+.head p { color: var(--soft); max-width: 460px; }
+
+.projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.project {
+  display: flex; flex-direction: column; border-radius: 24px; overflow: hidden; text-decoration: none;
+  background: var(--card); border: 1px solid #fff; box-shadow: 0 16px 40px rgba(107, 31, 51, 0.08);
+  transition: transform .25s, box-shadow .25s;
+}
+.project:hover { transform: translateY(-6px); box-shadow: 0 26px 60px rgba(107, 31, 51, 0.16); }
+.thumb { aspect-ratio: 16 / 10; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.thumb svg { width: 100%; height: 100%; display: block; }
+.project .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.project small { font-family: var(--mono); font-size: 13px; color: var(--rose); }
+.project h3 { font-family: var(--serif); font-size: 25px; line-height: 1.15; color: var(--wine2); }
+.project p { color: var(--soft); font-size: 15.5px; }
+.project .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.project .tools span { font-family: var(--mono); font-size: 13px; padding: 4px 10px; border-radius: 8px; background: var(--bg2); }
+.project .go { font-weight: 600; color: var(--wine); font-size: 15px; }
+
+.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.group { padding: 24px; border-radius: 22px; background: var(--card); border: 1px solid #fff; }
+.group h3 { font-family: var(--serif); font-size: 22px; color: var(--wine2); margin-bottom: 4px; }
+.group p { font-size: 14.5px; color: var(--soft); margin-bottom: 16px; }
+.group .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.group .chip { font-size: 13px; padding: 6px 12px; }
+.chip.learning { border: 1.5px dashed var(--rose); background: transparent; color: var(--soft); }
+
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.about .text p { font-size: 17.5px; color: var(--soft); margin-bottom: 16px; }
+.about .text strong { color: var(--ink); font-weight: 600; }
+.timeline { list-style: none; position: relative; padding-left: 34px; }
+.timeline::before { content: ''; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: var(--trace); }
+.timeline li { position: relative; padding: 0 0 26px; }
+.timeline li::before { content: ''; position: absolute; left: -30px; top: 6px; width: 12px; height: 12px; border-radius: 3px; background: var(--bg); border: 2px solid var(--rose); }
+.timeline li.now::before { background: var(--rose); }
+.timeline small { font-family: var(--mono); font-size: 13px; color: var(--rose); }
+.timeline b { display: block; font-family: var(--serif); font-size: 21px; color: var(--wine2); line-height: 1.25; }
+.timeline span { color: var(--soft); font-size: 15.5px; }
+
+.contact { background: var(--wine2); color: #f8e3e0; border-radius: 32px; padding: clamp(32px, 6vw, 72px); position: relative; overflow: hidden; }
+.contact h2 { color: #fff; max-width: 620px; }
+.contact p { max-width: 520px; margin: 18px 0 28px; color: #ecc9c3; font-size: 17.5px; }
+.contact .btn.main { background: #f3cfc8; color: var(--wine2); box-shadow: none; }
+.contact .btn.ghost { background: transparent; border-color: rgba(243, 207, 200, 0.5); color: #fff; }
+.contact .mail { font-family: var(--mono); font-size: 14px; margin-top: 18px; color: #e3b5ac; }
+.contact svg { position: absolute; right: -40px; top: -20px; width: 420px; opacity: 0.35; pointer-events: none; }
+.contact svg path { fill: none; stroke: #c07a64; stroke-width: 1.5; }
+.contact svg circle { fill: var(--wine2); stroke: #c07a64; stroke-width: 1.5; }
+
+footer { padding: 36px 0 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--soft); font-size: 14px; }
+
+/* ---------- entrance ---------- */
+.rise { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.rise.d1 { animation-delay: .1s; } .rise.d2 { animation-delay: .2s; } .rise.d3 { animation-delay: .3s; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; padding-top: 48px; }
+  .portrait { order: -1; max-width: 460px; margin-inline: auto; width: 100%; }
+  .projects { grid-template-columns: 1fr; max-width: 560px; }
+  .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  nav ul { display: none; }
+  .brand span { display: none; }
+}
+@media (max-width: 560px) {
+  .stack { grid-template-columns: 1fr; }
+  .flow .arrow { display: none; }
+  .tag.t1 { left: 0; } .tag.t2 { display: none; }
+  section { padding: 52px 0; }
+}
+</style>
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav>
-    <div class="nav-logo">Andrea Restrepo<span>.sql</span></div>
+<header class="wrap">
+  <nav aria-label="Principal">
+    <a href="#inicio" class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="8" y="8" width="18" height="18" rx="4" fill="none" stroke="#6b1f33" stroke-width="2"/>
+        <rect x="13" y="13" width="8" height="8" rx="1.5" fill="#c07a64"/>
+        <path d="M13 8V3M21 8V3M13 31v-5M21 31v-5M8 13H3M8 21H3M31 13h-5M31 21h-5" stroke="#6b1f33" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div><b>Andrea Restrepo</b><span>Ing. electrónica · datos</span></div>
+    </a>
     <ul>
       <li><a href="#proyectos">Proyectos</a></li>
-      <li><a href="#skills">Skills</a></li>
+      <li><a href="#stack">Stack</a></li>
       <li><a href="#sobre-mi">Sobre mí</a></li>
-      <li><a href="#contacto">Contacto</a></li>
     </ul>
+    <a href="#contacto" class="btn main small">Hablemos</a>
   </nav>
+</header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <div class="hero-tag">Data Analyst · SQL Developer</div>
-      <h1>Hola, soy<br /><em>Andrea Restrepo</em></h1>
-      <p class="hero-sub">
-        Transformo datos en decisiones. Con conocimientos en SQL,<br />
-        modelado de datos y análisis cuantitativo.
-      </p>
-      <div class="hero-cta">
-        <a href="#proyectos" class="btn btn-primary">Ver proyectos</a>
-        <a href="#contacto" class="btn btn-outline">Contactar</a>
+<main>
+<div class="wrap">
+  <section class="hero" id="inicio">
+    <div>
+      <div class="status rise"><span class="dot"></span>Disponible para mi primer rol en datos</div>
+      <h1 class="rise d1">Andrea Restrepo</h1>
+      <p class="lead rise d2">Hola, soy Andrea Restrepo, ingeniera electrónica. Hoy uso esa forma de pensar en sistemas para analizar datos con SQL y Python, y estoy construyendo para la web con HTML, CSS y React.</p>
+      <div class="flow rise d2" aria-label="Mi recorrido">
+        <span class="chip">Electrónica</span><span class="arrow"></span>
+        <span class="chip">SQL</span><span class="arrow"></span>
+        <span class="chip">Python</span><span class="arrow"></span>
+        <span class="chip">Web</span>
+      </div>
+      <div class="cta rise d3">
+        <a href="#proyectos" class="btn main">Ver proyectos ↓</a>
+        <a href="#contacto" class="btn ghost">Escríbeme</a>
       </div>
     </div>
 
-    <div class="hero-visual">
-      <div class="code-window">
-        <div class="code-bar">
-          <div class="dot dot-r"></div>
-          <div class="dot dot-y"></div>
-          <div class="dot dot-g"></div>
-          <span class="code-filename">analisis_ventas.sql</span>
-        </div>
-        <div class="code-body">
-          <div><span class="cm">-- Top productos por revenue</span></div>
-          <div><span class="kw">SELECT</span></div>
-          <div>&nbsp;&nbsp;p.nombre,</div>
-          <div>&nbsp;&nbsp;<span class="fn">SUM</span>(o.cantidad * o.precio) <span class="kw">AS</span> revenue,</div>
-          <div>&nbsp;&nbsp;<span class="fn">RANK</span>() <span class="kw">OVER</span> (</div>
-          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">ORDER BY</span> <span class="fn">SUM</span>(o.cantidad * o.precio) <span class="kw">DESC</span></div>
-          <div>&nbsp;&nbsp;) <span class="kw">AS</span> ranking</div>
-          <div><span class="kw">FROM</span> ordenes o</div>
-          <div><span class="kw">JOIN</span> productos p <span class="kw">ON</span> o.producto_id = p.id</div>
-          <div><span class="kw">WHERE</span> o.fecha >= <span class="str">'2024-01-01'</span></div>
-          <div><span class="kw">GROUP BY</span> p.nombre</div>
-          <div><span class="kw">HAVING</span> <span class="fn">SUM</span>(o.cantidad) > <span class="num">50</span></div>
-          <div><span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>;</div>
-        </div>
+    <div class="portrait rise d1">
+      <svg class="circuit" viewBox="0 0 500 560" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 150 H20 V60 H0"/><circle cx="0" cy="60" r="4"/>
+        <path d="M60 200 H35 V250 H5"/><circle cx="5" cy="250" r="4"/>
+        <path d="M60 330 H25 V420"/><circle cx="25" cy="420" r="4"/>
+        <path d="M440 120 H480 V40"/><circle cx="480" cy="40" r="4"/>
+        <path d="M440 260 H470 V300 H500"/><circle cx="500" cy="300" r="4"/>
+        <path d="M440 380 H490 V470"/><circle cx="490" cy="470" r="4"/>
+        <path d="M200 540 V560 H120"/><circle cx="120" cy="560" r="4"/>
+        <path d="M300 540 V555 H400"/><circle cx="400" cy="555" r="4"/>
+        <path class="pulse" d="M60 150 H20 V60 H0"/>
+        <path class="pulse b" d="M440 260 H470 V300 H500"/>
+        <path class="pulse c" d="M60 330 H25 V420"/>
+      </svg>
+      <div class="arch">
+        <img src="img/andrea.jpg" alt="Foto de Andrea Restrepo" width="864" height="1152">
       </div>
+      <div class="tag t1">Andrea Restrepo<br><b>Ing. Electrónica · UTP</b></div>
+      <div class="tag t2"><span class="dot"></span>Colombia · remoto o presencial</div>
     </div>
   </section>
+</div>
 
-  <!-- STATS -->
-  <div class="stats">
-    <div class="stat fade-in">
-      <span class="stat-num">3</span>
-      <span class="stat-label">Proyectos</span>
-    </div>
-    <div class="stat fade-in">
-      <span class="stat-num">1</span>
-      <span class="stat-label">Bases de datos</span>
-    </div>
-    <div class="stat fade-in">
-      <span class="stat-num">∞</span>
-      <span class="stat-label">Curiosidad</span>
-    </div>
-  </div>
-
-  <!-- PROYECTOS -->
+<div class="wrap">
   <section id="proyectos">
-    <div class="section-header">
-      <span class="section-tag">01 /</span>
-      <h2 class="section-title">Proyectos</h2>
-      <div class="section-line"></div>
+    <div class="head">
+      <h2>Proyectos</h2>
+      <p>Preguntas reales respondidas con SQL. Cada uno tiene su código y su análisis en GitHub.</p>
     </div>
-
-    <div class="projects-grid">
-
-      <a href="https://github.com/andrearestrepo1309/biblioteca_SQL" class="project-card fade-in">
-        <div class="card-header">
-          <div>
-            <span class="card-icon">📚</span>
-            <div class="card-title">Biblioteca Personal</div>
-          </div>
-          <span class="card-difficulty diff-beginner">Básico</span>
+    <div class="projects">
+      <a class="project" href="https://github.com/andrearestrepo1309/superstore-sql" target="_blank" rel="noopener">
+        <div class="thumb">
+          <svg viewBox="0 0 320 200" aria-hidden="true">
+            <rect x="24" y="24" width="272" height="152" rx="12" fill="#fffaf9"/>
+            <g fill="#e9c9c4"><rect x="44" y="110" width="22" height="46" rx="3"/><rect x="74" y="90" width="22" height="66" rx="3"/><rect x="104" y="100" width="22" height="56" rx="3"/></g>
+            <rect x="134" y="66" width="22" height="90" rx="3" fill="#6b1f33"/>
+            <g>
+              <rect x="180" y="48" width="20" height="20" rx="3" fill="#6b1f33"/><rect x="204" y="48" width="20" height="20" rx="3" fill="#a24a5e"/><rect x="228" y="48" width="20" height="20" rx="3" fill="#c07a64"/><rect x="252" y="48" width="20" height="20" rx="3" fill="#e9c9c4"/>
+              <rect x="180" y="72" width="20" height="20" rx="3" fill="#6b1f33"/><rect x="204" y="72" width="20" height="20" rx="3" fill="#c07a64"/><rect x="228" y="72" width="20" height="20" rx="3" fill="#e9c9c4"/>
+              <rect x="180" y="96" width="20" height="20" rx="3" fill="#a24a5e"/><rect x="204" y="96" width="20" height="20" rx="3" fill="#e9c9c4"/>
+              <rect x="180" y="120" width="20" height="20" rx="3" fill="#c07a64"/>
+            </g>
+            <rect x="44" y="40" width="90" height="10" rx="5" fill="#e6cdc7"/>
+          </svg>
         </div>
-        <div class="card-body">
-          <p class="card-desc">Base de datos diseñada desde cero para analizar hábitos de lectura. Tablas relacionadas, normalización y queries para explorar géneros, autores y tiempos de lectura.</p>
-          <div class="card-tags">
-            <span class="tag">JOINs</span>
-            <span class="tag">GROUP BY</span>
-            <span class="tag">Subqueries</span>
-            <span class="tag">PostgreSQL</span>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span class="card-link">Ver en GitHub</span>
-          <span class="card-stars">⭐ Proyecto 1</span>
-        </div>
-      </a>
-
-      <a href="https://github.com/andrearestrepo1309/world-happiness-sql" class="project-card fade-in">
-        <div class="card-header">
-          <div>
-            <span class="card-icon">😁</span>
-            <div class="card-title">World Happiness Report</div>
-          </div>
-     <!--     <span class="card-difficulty diff-intermediate">Intermedio</span>-->
-        </div>
-        <div class="card-body">
-          <p class="card-desc">Análisis exploratorio de la felicidad mundial entre 2015 y 2019. Tendencias por país, evolución de Colombia y relación entre GDP y felicidad.</p>
-          <div class="card-tags">
-            <span class="tag">Self JOIN</span>
-            <span class="tag">Agregaciones</span>
-            <span class="tag">PostgreSQL</span>
-            <span class="tag">Python</span>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span class="card-link">Ver en GitHub</span>
-          <span class="card-stars">⭐ Proyecto 2</span>
+        <div class="body">
+          <small>Análisis de ventas</small>
+          <h3>Superstore sales</h3>
+          <p>Retención de clientes, funnel de conversión y análisis de cohortes con Window Functions.</p>
+          <div class="tools"><span>Window Functions</span><span>Subqueries</span><span>PostgreSQL</span></div>
+          <span class="go">Ver en GitHub →</span>
         </div>
       </a>
 
-      <a href="https://github.com/andrearestrepo1309/superstore-sql"" class="project-card fade-in">
-        <div class="card-header">
-          <div>
-            <span class="card-icon">🛒</span>
-            <div class="card-title">Superstore sales</div>
-          </div>
-      <!--    <span class="card-difficulty diff-intermediate">Intermedio</span>-->
+      <a class="project" href="https://github.com/andrearestrepo1309/world-happiness-sql" target="_blank" rel="noopener">
+        <div class="thumb">
+          <svg viewBox="0 0 320 200" aria-hidden="true">
+            <rect x="24" y="24" width="272" height="152" rx="12" fill="#fffaf9"/>
+            <circle cx="88" cy="100" r="46" fill="#e9c9c4"/>
+            <path d="M52 86 q18 -10 30 0 t30 4 M48 110 q22 8 40 -2 t32 2" fill="none" stroke="#fffaf9" stroke-width="5" stroke-linecap="round"/>
+            <path d="M156 150 L184 128 L212 134 L240 100 L268 76" fill="none" stroke="#6b1f33" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#fffaf9" stroke="#6b1f33" stroke-width="3"><circle cx="184" cy="128" r="5"/><circle cx="212" cy="134" r="5"/><circle cx="240" cy="100" r="5"/></g>
+            <circle cx="268" cy="76" r="7" fill="#c07a64"/>
+            <path d="M156 160 H276" stroke="#e6cdc7" stroke-width="2"/>
+          </svg>
         </div>
-        <div class="card-body">
-          <p class="card-desc">Dashboard de métricas: retención de usuarios, funnel de conversión y análisis de cohortes con Window Functions.</p>
-          <div class="card-tags">
-            <span class="tag">Window Functions</span>
-            <span class="tag">Subqueries</span>
-            <span class="tag">PostgreSQL</span>
-            <span class="tag">Análisis de ventas</span>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span class="card-link">Ver en GitHub</span>
-          <span class="card-stars">⭐ Proyecto 3</span>
+        <div class="body">
+          <small>Análisis exploratorio</small>
+          <h3>World Happiness Report</h3>
+          <p>La felicidad mundial entre 2015 y 2019: tendencias por país, la evolución de Colombia y la relación con el PIB.</p>
+          <div class="tools"><span>Self JOIN</span><span>Agregaciones</span><span>Python</span></div>
+          <span class="go">Ver en GitHub →</span>
         </div>
       </a>
 
-      <!--
-      <a href="#" class="project-card fade-in">
-        <div class="card-header">
-          <div>
-            <span class="card-icon">⚡</span>
-            <div class="card-title">Optimización de Queries</div>
-          </div>
-          <span class="card-difficulty diff-advanced">Avanzado</span>
+      <a class="project" href="https://github.com/andrearestrepo1309/biblioteca_SQL" target="_blank" rel="noopener">
+        <div class="thumb">
+          <svg viewBox="0 0 320 200" aria-hidden="true">
+            <rect x="24" y="24" width="272" height="152" rx="12" fill="#fffaf9"/>
+            <g>
+              <rect x="60" y="62" width="22" height="94" rx="3" fill="#6b1f33"/>
+              <rect x="86" y="80" width="18" height="76" rx="3" fill="#e9c9c4"/>
+              <rect x="108" y="54" width="26" height="102" rx="3" fill="#c07a64"/>
+              <rect x="138" y="74" width="18" height="82" rx="3" fill="#a24a5e"/>
+              <rect x="166" y="70" width="22" height="86" rx="3" fill="#e9c9c4" transform="rotate(12 177 156)"/>
+            </g>
+            <path d="M48 158 H210" stroke="#6b1f33" stroke-width="4" stroke-linecap="round"/>
+            <g fill="#e6cdc7"><rect x="222" y="62" width="54" height="8" rx="4"/><rect x="222" y="80" width="40" height="8" rx="4"/><rect x="222" y="98" width="48" height="8" rx="4"/><rect x="222" y="116" width="34" height="8" rx="4"/></g>
+          </svg>
         </div>
-        <div class="card-body">
-          <p class="card-desc">Comparación de queries lentas vs optimizadas. Uso de índices, EXPLAIN ANALYZE y técnicas de performance tuning.</p>
-          <div class="card-tags">
-            <span class="tag">Índices</span>
-            <span class="tag">EXPLAIN</span>
-            <span class="tag">Performance</span>
-            <span class="tag">PostgreSQL</span>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span class="card-link">Ver en GitHub</span>
-          <span class="card-stars">⭐ Proyecto 4</span>
-        </div>
-      </a>
-
-      <a href="#" class="project-card fade-in">
-        <div class="card-header">
-          <div>
-            <span class="card-icon">🐍</span>
-            <div class="card-title">SQL + Python Pipeline</div>
-          </div>
-          <span class="card-difficulty diff-advanced">Avanzado</span>
-        </div>
-        <div class="card-body">
-          <p class="card-desc">Pipeline de datos que extrae, transforma y carga datos con SQLAlchemy y pandas, luego visualiza con matplotlib.</p>
-          <div class="card-tags">
-            <span class="tag">SQLAlchemy</span>
-            <span class="tag">pandas</span>
-            <span class="tag">ETL</span>
-            <span class="tag">Python</span>
-          </div>
-        </div>
-        <div class="card-footer">
-          <span class="card-link">Ver en GitHub</span>
-          <span class="card-stars">⭐ Proyecto 5</span>
+        <div class="body">
+          <small>Diseño de base de datos</small>
+          <h3>Biblioteca personal</h3>
+          <p>Una base de datos diseñada desde cero para analizar hábitos de lectura: géneros, autores y tiempos.</p>
+          <div class="tools"><span>JOINs</span><span>GROUP BY</span><span>PostgreSQL</span></div>
+          <span class="go">Ver en GitHub →</span>
         </div>
       </a>
--->
     </div>
   </section>
 
-  <!-- SKILLS -->
-  <section id="skills" class="skills-bg">
-    <div class="section-header">
-      <span class="section-tag">02 /</span>
-      <h2 class="section-title">Habilidades</h2>
-      <div class="section-line"></div>
+  <section id="stack">
+    <div class="head">
+      <h2>Stack</h2>
+      <p>Lo que uso hoy y lo que estoy aprendiendo. Las líneas punteadas son lo que estoy practicando ahora.</p>
     </div>
-
-    <div class="skills-grid">
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>SQL Avanzado</span><span class="skill-pct">60%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:60%"></div></div>
+    <div class="stack">
+      <div class="group">
+        <h3>Datos</h3>
+        <p>Consultas, modelado y análisis.</p>
+        <div class="chips"><span class="chip">SQL</span><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">Window Functions</span><span class="chip">Schema design</span></div>
       </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>PostgreSQL</span><span class="skill-pct">60%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:60%"></div></div>
+      <div class="group">
+        <h3>Programación</h3>
+        <p>Para limpiar, transformar y versionar.</p>
+        <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">Git</span><span class="chip">GitHub</span></div>
       </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>MySQL</span><span class="skill-pct">60%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:60%"></div></div>
+      <div class="group">
+        <h3>Web</h3>
+        <p>Para mostrar los datos bonito.</p>
+        <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip learning">React</span><span class="chip learning">JavaScript</span></div>
       </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>Window Functions</span><span class="skill-pct">80%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
-      </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>Schema Design</span><span class="skill-pct">75%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
-      </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>Python + pandas</span><span class="skill-pct">70%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div>
-      </div>
-      <div class="skill-item fade-in">
-        <div class="skill-name"><span>Git / GitHub</span><span class="skill-pct">75%</span></div>
-        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
+      <div class="group">
+        <h3>Electrónica</h3>
+        <p>Mi base: pensar en sistemas.</p>
+        <div class="chips"><span class="chip">Circuitos</span><span class="chip">Señales</span><span class="chip">Sistemas</span></div>
       </div>
     </div>
   </section>
 
-  <!-- SOBRE MÍ -->
   <section id="sobre-mi">
-    <div class="section-header">
-      <span class="section-tag">03 /</span>
-      <h2 class="section-title">Sobre mí</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-text fade-in">
-        <p>Soy <strong>Andrea Restrepo</strong>, apasionada por los datos y su capacidad para contar historias. Aunque no tengo experiencia laboral formal, he dedicado los últimos meses a construir una base de conocimientos sólida en SQL y análisis de datos.</p>
-        <p>Me enfoco en entender <strong>qué hay detrás de los números</strong>: por qué caen las ventas, cómo retener usuarios, dónde están los cuellos de botella. Los datos son el lenguaje del negocio.</p>
-        <p>Actualmente buscando mi primera oportunidad en <strong>análisis de datos o Business Intelligence</strong>. Dispuesta a aprender, colaborar y aportar desde el día uno.</p>
+    <div class="about">
+      <div class="text">
+        <h2 style="margin-bottom: 24px">Sobre mí</h2>
+        <p>Soy <strong>Andrea Restrepo</strong>, ingeniera electrónica y apasionada por los datos y su capacidad para contar historias. He dedicado los últimos meses a construir una base sólida en SQL y análisis de datos.</p>
+        <p>Busco mi primera oportunidad en <strong>análisis de datos</strong>. Con disponibilidad inmediata.</p>
       </div>
-
-      <div class="terminal fade-in">
-        <div class="terminal-bar">
-          <div class="dot dot-r"></div>
-          <div class="dot dot-y"></div>
-          <div class="dot dot-g"></div>
-          <span class="terminal-title">perfil.sh</span>
-        </div>
-        <div class="terminal-body">
-          <div><span class="t-prompt">$ </span><span class="t-cmd">whoami</span></div>
-          <div class="t-out">Andrea Restrepo — Data Enthusiast</div>
-          <div><span class="t-prompt">$ </span><span class="t-cmd">cat educacion.txt</span></div>
-          <div class="t-out">Ing. Electrónica — Universidad Tecnológica de Pereira</div>
-          <div class="t-out">SQL for Data Science — Coursera</div>
-          <div><span class="t-prompt">$ </span><span class="t-cmd">cat intereses.json</span></div>
-          <div class="t-out">["SQL", "Data Analysis", "Python",</div>
-          <div class="t-out">&nbsp;"Business Intelligence", "ETL"]</div>
-          <div><span class="t-prompt">$ </span><span class="t-cmd">echo $DISPONIBILIDAD</span></div>
-          <div class="t-out">Inmediata · Remoto / Presencial</div>
-          <div><span class="t-prompt">$ </span><span class="t-cmd"><span class="t-cursor"></span></span></div>
-        </div>
-      </div>
+      <ol class="timeline">
+        <li><small>Formación</small><b>Ingeniería Electrónica</b><span>Universidad Tecnológica de Pereira</span></li>
+        <li><small>Certificación</small><b>SQL Queries and Exploratory Analysis with Python</b><span>Universidad Tecnológica de Pereira</span></li>
+        <li><small>Práctica</small><b>Tres proyectos de análisis con SQL</b><span>Ventas, felicidad mundial y hábitos de lectura</span></li>
+        <li class="now"><small>Ahora</small><b>Desarrollo web con React</b><span>Para llevar mis análisis a páginas interactivas</span></li>
+      </ol>
     </div>
   </section>
 
-  <!-- CONTACTO -->
-  <section id="contacto" class="contact-bg">
-    <div class="section-header">
-      <span class="section-tag">04 /</span>
-      <h2 class="section-title">Contacto</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="contact-inner">
-      <p>¿Tienes un proyecto de datos interesante o una oportunidad para un analista SQL junior? Me encantaría conversar.</p>
-      <div class="contact-links">
-        <a href="mailto:andrearestrepo1309@gmail.com" class="btn btn-primary">📧 Enviar email</a>
-        <a href="https://www.linkedin.com/in/andrea-sierra-restrepo-753870278/" target="_blank" class="btn btn-outline">LinkedIn</a>
-        <a href="https://github.com/andrearestrepo1309" target="_blank" class="btn btn-outline">GitHub</a>
+  <section id="contacto">
+    <div class="contact">
+      <svg viewBox="0 0 420 300" aria-hidden="true">
+        <path d="M420 40 H300 V120 H200"/><circle cx="200" cy="120" r="5"/>
+        <path d="M420 100 H340 V200 H260"/><circle cx="260" cy="200" r="5"/>
+        <path d="M420 160 H380 V280 H300"/><circle cx="300" cy="280" r="5"/>
+        <path d="M420 220 H400 V300"/>
+      </svg>
+      <h2>¿Tienes datos que necesitan una buena pregunta?</h2>
+      <p>Si buscas una analista de datos junior con base de ingeniería y muchas ganas de aprender, me encantaría conversar.</p>
+      <div class="cta">
+        <a href="mailto:andrearestrepo1309@gmail.com" class="btn main">Enviar email</a>
+        <a href="https://www.linkedin.com/in/andrea-sierra-restrepo-753870278/" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
+        <a href="https://github.com/andrearestrepo1309" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
       </div>
+      <div class="mail">andrearestrepo1309@gmail.com</div>
     </div>
   </section>
+</div>
+</main>
 
-  <!-- FOOTER -->
-  <footer>
-    <span>© 2025 Andrea Restrepo · Hecho con SQL y ❤️</span>
-    <span>Diseñado para datos, construido para personas.</span>
-  </footer>
+<footer class="wrap">
+  <span>© 2026 Andrea Restrepo</span>
+  <span>Hecho a mano con HTML y CSS.</span>
+</footer>
 
-  <script>
-    // Intersection Observer for fade-in animations
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => entry.target.classList.add('visible'), i * 80);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-    // Active nav link
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('nav a[href^="#"]');
-
-    window.addEventListener('scroll', () => {
-      let current = '';
-      sections.forEach(s => {
-        if (window.scrollY >= s.offsetTop - 120) current = s.id;
-      });
-      navLinks.forEach(a => {
-        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
-      });
-    });
-  </script>
 </body>
 </html>
